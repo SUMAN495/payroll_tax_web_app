@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Corporate Payroll Tax Estimator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="eyebrow">BRAINWARE UNIVERSITY · B.TECH CSE (AI)</div>
+      <h1>Corporate Payroll Tax Estimator</h1>
+      <p>Estimate income tax and take-home pay under the New Tax Regime · FY 2026–27</p>
+    </header>
+
+    <div class="layout">
+      <section class="panel calculator">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">PAYROLL CALCULATOR</span>
+            <h2>Employee details</h2>
+          </div>
+          <span class="tag">India · New Regime</span>
+        </div>
+
+        {% if error %}
+          <div class="alert" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" action="/">
+          <label for="employee_name">Employee name</label>
+          <input id="employee_name" name="employee_name" type="text"
+                 placeholder="Enter employee name" value="{{ employee_name }}">
+
+          <label>Salary type</label>
+          <div class="radio-row">
+            <label class="radio-option">
+              <input type="radio" name="salary_type" value="annual"
+                     {% if salary_type == 'annual' %}checked{% endif %}>
+              Annual
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="salary_type" value="monthly"
+                     {% if salary_type == 'monthly' %}checked{% endif %}>
+              Monthly
+            </label>
+          </div>
+
+          <label for="salary">Gross salary (₹)</label>
+          <input id="salary" name="salary" type="number" min="1" step="0.01"
+                 required placeholder="e.g. 1500000" value="{{ salary_input }}">
+          <p class="hint">Enter the gross salary before tax and deductions.</p>
+
+          <button type="submit">Calculate tax <span aria-hidden="true">→</span></button>
+        </form>
+      </section>
+
+      <aside class="panel rules">
+        <span class="eyebrow">CONFIGURED RULES</span>
+        <h2>Tax settings</h2>
+        <div class="rule-line"><span>Standard deduction</span><strong>₹75,000</strong></div>
+        <div class="rule-line"><span>Section 87A rebate limit</span><strong>₹12,00,000</strong></div>
+        <div class="rule-line"><span>Health &amp; Education Cess</span><strong>4%</strong></div>
+        <h3>Progressive tax slabs</h3>
+        <div class="slab"><span>Up to ₹4 lakh</span><strong>0%</strong></div>
+        <div class="slab"><span>₹4–8 lakh</span><strong>5%</strong></div>
+        <div class="slab"><span>₹8–12 lakh</span><strong>10%</strong></div>
+        <div class="slab"><span>₹12–16 lakh</span><strong>15%</strong></div>
+        <div class="slab"><span>₹16–20 lakh</span><strong>20%</strong></div>
+        <div class="slab"><span>₹20–24 lakh</span><strong>25%</strong></div>
+        <div class="slab"><span>Above ₹24 lakh</span><strong>30%</strong></div>
+        <p class="hint">To change the calculation rules, edit the constants at the top of <code>app.py</code>.</p>
+      </aside>
+    </div>
+
+    {% if result %}
+    <section class="panel results" aria-live="polite">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">CALCULATION COMPLETE</span>
+          <h2>Tax estimate for {{ employee_name }}</h2>
+        </div>
+        <span class="tag success">Calculated</span>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card">
+          <span>Annual take-home pay</span>
+          <strong>{{ format_inr(result.net_annual) }}</strong>
+        </div>
+        <div class="summary-card">
+          <span>Monthly take-home pay</span>
+          <strong>{{ format_inr(result.net_monthly) }}</strong>
+        </div>
+        <div class="summary-card">
+          <span>Total estimated tax</span>
+          <strong>{{ format_inr(result.total_tax) }}</strong>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><th>Gross annual salary</th><td>{{ format_inr(result.gross) }}</td></tr>
+            <tr><th>Less: standard deduction</th><td>{{ format_inr(result.deduction) }}</td></tr>
+            <tr><th>Taxable income</th><td>{{ format_inr(result.taxable) }}</td></tr>
+            <tr><th>Tax as per slabs</th><td>{{ format_inr(result.slab_tax) }}</td></tr>
+            <tr><th>Less: rebate / marginal relief</th><td>{{ format_inr(result.relief) }}</td></tr>
+            <tr><th>Add: cess (4%)</th><td>{{ format_inr(result.cess) }}</td></tr>
+            <tr class="total-row"><th>Total tax payable</th><td>{{ format_inr(result.total_tax) }}</td></tr>
+            <tr><th>Effective tax rate</th><td>{{ "%.2f"|format(result.effective_rate) }}%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="print-button" type="button" onclick="window.print()">Print payslip</button>
+    </section>
+    {% endif %}
+
+    <footer>
+      <p>Academic project demonstration. This estimate follows the rules coded in this project and is not an official tax computation.</p>
+      <p>Not included: surcharge, old tax regime, PF, professional tax, and other deductions.</p>
+    </footer>
+  </main>
+</body>
+</html>
